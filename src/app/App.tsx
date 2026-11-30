@@ -1,12 +1,13 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react'
-import { BatteryCharging, ChevronLeft, ChevronRight, Expand, Hand, RotateCcw, Settings, ShieldCheck, Sparkles, Timer } from 'lucide-react'
+import { BatteryCharging, ChevronLeft, ChevronRight, Expand, Hand, RotateCcw, Settings, ShieldCheck, Sparkles, Timer, Trophy } from 'lucide-react'
 import Phaser from 'phaser'
 import { createVisionRuntime, type VisionRuntime } from '../sensors/webcam/MediaPipeProvider'
 import { CameraManager } from '../sensors/webcam/CameraManager'
 import { HandWaveDetector } from '../sensors/detection/HandWaveDetector'
 import { RunningDetector } from '../sensors/detection/RunningDetector'
 import { KinectSensor, type KinectConnectionState } from '../sensors/kinect/KinectSensor'
-import { SettingsView, type DisplayOrientation } from './SettingsView'
+import { SettingsView, type DisplayOrientation, type GameTheme } from './SettingsView'
+import { soundFX } from './soundFX'
 import type { CameraStatus, GamePhase, KinectSkeletonFrame } from '../types/game'
 
 const CHARGE_PER_WAVE = 10
@@ -26,6 +27,12 @@ function scoreForElapsedSeconds(elapsedSeconds: number): number {
     }
   }
   return 1
+}
+
+function formatTime(totalSeconds: number): string {
+  const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0')
+  const s = String(totalSeconds % 60).padStart(2, '0')
+  return `${m}:${s}`
 }
 
 class BatteryScene extends Phaser.Scene {
@@ -57,6 +64,47 @@ class BatteryScene extends Phaser.Scene {
 
 export default function App() {
   const [view, setView] = useState<'game' | 'setting'>('game')
+
+  // Theme state
+  const [theme, setTheme] = useState<GameTheme>(() => {
+    try {
+      const saved = localStorage.getItem('kiosk_theme')
+      return saved === 'juicy' ? 'juicy' : 'neon-green'
+    } catch {
+      return 'neon-green'
+    }
+  })
+
+  // Sound state
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('kiosk_sound')
+      return saved !== 'false'
+    } catch {
+      return true
+    }
+  })
+
+  // Best Record state (seconds & score)
+  const [bestRecord, setBestRecord] = useState<{ seconds: number; score: number } | null>(() => {
+    try {
+      const saved = localStorage.getItem('kiosk_best_record')
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
+  })
+
+  // Last run time (completed time)
+  const [lastRunTime, setLastRunTime] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem('kiosk_last_time')
+      return saved ? Number(saved) : null
+    } catch {
+      return null
+    }
+  })
+
   const [orientation, setOrientation] = useState<DisplayOrientation>(() => {
     try {
       const saved = localStorage.getItem('kiosk_orientation')
@@ -66,14 +114,6 @@ export default function App() {
     }
   })
 
-  const handleSelectOrientation = (mode: DisplayOrientation) => {
-    setOrientation(mode)
-    try {
-      localStorage.setItem('kiosk_orientation', mode)
-    } catch {
-      // ignore
-    }
-  }
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>('idle')
   const [sensorMode, setSensorMode] = useState<'kinect' | 'webcam'>('kinect')
   const [kinectStatus, setKinectStatus] = useState<KinectConnectionState>('disconnected')
@@ -103,6 +143,36 @@ export default function App() {
   const kinectRef = useRef<KinectSensor | null>(null)
 
   const isGameActive = phase === 'playing' || phase === 'countdown'
+
+  const handleSelectOrientation = (mode: DisplayOrientation) => {
+    setOrientation(mode)
+    try {
+      localStorage.setItem('kiosk_orientation', mode)
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleSelectTheme = (newTheme: GameTheme) => {
+    setTheme(newTheme)
+    try {
+      localStorage.setItem('kiosk_theme', newTheme)
+    } catch {
+      // ignore
+    }
+  }
+
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('kiosk_sound', String(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
 
   const toggleView = () => {
     if (isGameActive) return
@@ -152,10 +222,12 @@ export default function App() {
   const sensitivityRef = useRef(sensitivity)
   const phaseRef = useRef(phase)
   const sensorModeRef = useRef(sensorMode)
+  const soundEnabledRef = useRef(soundEnabled)
 
   sensitivityRef.current = sensitivity
   phaseRef.current = phase
   sensorModeRef.current = sensorMode
+  soundEnabledRef.current = soundEnabled
 
   useEffect(() => { phaserRef.current?.events.emit('charge', charge) }, [charge])
 
@@ -175,6 +247,16 @@ export default function App() {
     phaserRef.current = game
     return () => { game.destroy(true); phaserRef.current = null }
   }, [])
+
+  // Keep Phaser canvas properly refreshed when orientation or view changes
+  useEffect(() => {
+    if (!phaserRef.current) return
+    const timer = setTimeout(() => {
+      phaserRef.current?.scale.refresh()
+      phaserRef.current?.events.emit('charge', charge)
+    }, 60)
+    return () => clearTimeout(timer)
+  }, [orientation, view, charge])
 
   const stopCamera = useCallback(() => {
     cameraRequestRef.current += 1
@@ -235,6 +317,7 @@ export default function App() {
       if (phaseRef.current !== 'playing' || sensorModeRef.current !== 'kinect' || confidence <= 0) return
       setRunCycles((value) => value + 1)
       setCharge((value) => Math.min(100, value + CHARGE_PER_RUN_CYCLE))
+      if (soundEnabledRef.current) soundFX.charge()
     }
     detector.addEventListener('run-cycle', onCycle)
     return () => detector.removeEventListener('run-cycle', onCycle)
@@ -248,6 +331,7 @@ export default function App() {
       if (phaseRef.current !== 'playing' || sensorModeRef.current !== 'webcam') return
       setWaves((value) => value + 1)
       setCharge((value) => Math.min(100, value + CHARGE_PER_WAVE))
+      if (soundEnabledRef.current) soundFX.charge()
     }
     detector.addEventListener('wave', onWave)
     return () => detector.removeEventListener('wave', onWave)
@@ -257,6 +341,7 @@ export default function App() {
 
   useEffect(() => {
     if (phase !== 'countdown') return
+    if (soundEnabledRef.current) soundFX.countdown(countdown === 1)
     if (countdown <= 0) { setPhase('playing'); return }
     const timer = window.setTimeout(() => setCountdown((value) => value - 1), 1000)
     return () => window.clearTimeout(timer)
@@ -270,8 +355,32 @@ export default function App() {
 
   useEffect(() => {
     if (phase === 'playing' && charge >= 100) {
-      setFinalScore(scoreForElapsedSeconds(elapsedSeconds))
+      const score = scoreForElapsedSeconds(elapsedSeconds)
+      setFinalScore(score)
       setPhase('won')
+      setLastRunTime(elapsedSeconds)
+      try {
+        localStorage.setItem('kiosk_last_time', String(elapsedSeconds))
+      } catch {
+        // ignore
+      }
+
+      // Check if new best record
+      setBestRecord((prev) => {
+        const isBetter = !prev || elapsedSeconds < prev.seconds
+        if (isBetter) {
+          const newRecord = { seconds: elapsedSeconds, score }
+          try {
+            localStorage.setItem('kiosk_best_record', JSON.stringify(newRecord))
+          } catch {
+            // ignore
+          }
+          return newRecord
+        }
+        return prev
+      })
+
+      if (soundEnabledRef.current) soundFX.win()
     }
   }, [charge, elapsedSeconds, phase])
 
@@ -292,8 +401,9 @@ export default function App() {
   const minute = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0')
   const second = String(elapsedSeconds % 60).padStart(2, '0')
 
-  return <main className={`app-shell mode-${orientation}`}><div className="orientation-indicator" aria-hidden="true" />
+  return <main className={`app-shell mode-${orientation} theme-${theme}`}>
     <div className="grain" aria-hidden="true" />
+    <div className="orientation-indicator" aria-hidden="true" />
 
     {/* ── TOPBAR ── */}
     <header className="topbar">
@@ -336,10 +446,32 @@ export default function App() {
             {phase === 'countdown' && <div className="countdown-overlay"><span>GET READY</span><strong>{countdown || 'GO!'}</strong></div>}
             {phase === 'won' && <div className="result-overlay"><Sparkles size={22} /><span>FULLY CHARGED</span><strong>{finalScore} PTS</strong><small>COMPLETED IN {minute}:{second}</small></div>}
           </div>
+
+          {/* Stats Bar */}
           <div className="game-stats">
-            <div className="stat"><span className="stat-icon"><Timer size={16} /></span><div><small>TIME ELAPSED</small><strong>{minute}:{second}</strong></div></div>
+            <div className="stat">
+              <span className="stat-icon"><Timer size={16} /></span>
+              <div>
+                <small>{phase === 'playing' ? 'TIME' : 'WAKTU TEMPUH'}</small>
+                <strong>{phase === 'playing' ? `${minute}:${second}` : lastRunTime !== null ? formatTime(lastRunTime) : '--:--'}</strong>
+              </div>
+            </div>
             <div className="stat-divider" />
-            <div className="stat"><span className="stat-icon wave-icon"><Hand size={16} /></span><div><small>{sensorMode === 'kinect' ? 'RUN CYCLES' : 'WAVES'}</small><strong>{String(sensorMode === 'kinect' ? runCycles : waves).padStart(2, '0')} <small className="goal">RUNS</small></strong></div></div>
+            <div className="stat">
+              <span className="stat-icon wave-icon"><Trophy size={16} /></span>
+              <div>
+                <small>REKOR TERBAIK</small>
+                <strong>{bestRecord ? `${formatTime(bestRecord.seconds)} (${bestRecord.score} PTS)` : '--:--'}</strong>
+              </div>
+            </div>
+            <div className="stat-divider" />
+            <div className="stat">
+              <span className="stat-icon wave-icon"><Hand size={16} /></span>
+              <div>
+                <small>{sensorMode === 'kinect' ? 'RUN CYCLES' : 'WAVES'}</small>
+                <strong>{String(sensorMode === 'kinect' ? runCycles : waves).padStart(2, '0')} <small className="goal">RUNS</small></strong>
+              </div>
+            </div>
             <button className="reset-button" onClick={beginGame} aria-label="Reset game"><RotateCcw size={16} /></button>
           </div>
         </div>
@@ -368,6 +500,10 @@ export default function App() {
     {/* ── VIEW: SETTING (DOM tetap ada di memori agar video/webcam hand tracking tidak terputus) ── */}
     <div className="setting-view-container" style={{ display: view === 'setting' ? 'block' : 'none' }}>
       <SettingsView
+        theme={theme}
+        onSelectTheme={handleSelectTheme}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
         orientation={orientation}
         onSelectOrientation={handleSelectOrientation}
         sensorMode={sensorMode}

@@ -51,3 +51,12 @@
 - Summary: Menambahkan dokumentasi troubleshooting dan panduan wajib Windows 11 mengenai penonaktifan **Memory Integrity (Core Isolation)**. Menjelaskan akar masalah error driver kamera Code 39 (Windows cannot load the device driver for this hardware) pada Kinect for Windows Camera yang menyebabkan KinectBridge.exe gagal mendeteksi sensor, serta langkah-langkah solusinya (Core Isolation -> Memory Integrity OFF -> Restart PC).
 - Reason: Dokumentasi verifikasi langsung dari pengujian hardware di Windows 11.
 - Verification: File docs/KIOSK_DEPLOYMENT.md dan docs/KINECT_SETUP.md berhasil diperbarui.
+## 2026-11-30
+- Files: src/styles/theme-neon-green.css (baru), src/styles/theme-juicy.css (baru), src/app/soundFX.ts (baru), src/app/SettingsView.tsx, src/app/App.tsx, src/styles.css.
+- Summary: 
+  1. Memisahkan konfigurasi CSS tema ke dalam file terpisah: src/styles/theme-neon-green.css (tema default arcade) dan src/styles/theme-juicy.css (placeholder kosong sesuai permintaan untuk kemudahan pengembangan tema baru ke depan).
+  2. Menambahkan fitur pilihan Tema di Setting (THEME: NEON GREEN / JUICY) dengan penyimpanan persisten di localStorage.
+  3. Menambahkan fitur Pengaturan Suara di Setting (SOUND: ON / OFF) dengan generator audio Web Audio API (soundFX.ts) untuk efek suara countdown, charging, dan kemenangan tanpa file audio eksternal.
+  4. Menambahkan tampilan **WAKTU TEMPUH** dan **REKOR TERBAIK** (Best Record) di tampilan awal (game stats bar) dengan penyimpanan otomatis ke localStorage saat pemain mencetak rekor waktu tercepat.
+- Reason: Permintaan pengguna untuk memperkaya informasi permainan di layar utama, menyediakan modul suara yang dapat dinyalakan/dimatikan, serta modularisasi CSS tema.
+- Verification: TypeScript typecheck passed (	sc -p tsconfig.app.json --noEmit 0 errors, 	sc -p tsconfig.node.json --noEmit 0 errors).

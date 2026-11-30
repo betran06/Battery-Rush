@@ -149,3 +149,38 @@
 .app-shell.mode-portrait .setting-grid .instructions-card{
   min-height: auto;
 }
+/* ── SETTING THEME & SOUND SWITCHES ── */
+.theme-switch, .sound-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-switch .panel-label, .sound-switch .panel-label {
+  margin-right: 2px;
+  font-size: 8px;
+  color: #8e9a8e;
+}
+.theme-switch button[aria-pressed=true],
+.sound-switch button[aria-pressed=true] {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+/* ── STATS BAR ADJUSTMENT (Memuat 3 Stats + Reset button dengan proporsional) ── */
+.game-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.game-stats .stat strong {
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .game-stats {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

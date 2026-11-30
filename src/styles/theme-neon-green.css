@@ -1,0 +1,35 @@
+﻿/* ══════════════════════════════════════════════════════════════════════════
+   THEME: NEON GREEN (DEFAULT)
+   Battery Rush classic arcade aesthetic
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+.theme-neon-green {
+  --bg: #101513;
+  --bg-radial: radial-gradient(ellipse at 71% 37%, rgba(53, 77, 54, 0.2), transparent 38%),
+               linear-gradient(122deg, #101513 0%, #111814 57%, #151a16 100%);
+  --panel: #171e19;
+  --panel-bg: linear-gradient(145deg, rgba(29, 38, 31, 0.96), rgba(19, 25, 21, 0.97));
+  --card-bg: #151b17;
+  --launch-bg: linear-gradient(142deg, #19231a, #182019);
+  --line: #303a32;
+  --line-strong: #344037;
+  --muted: #8d978e;
+  --accent: #b6f36a;
+  --accent-rgb: 182, 243, 106;
+  --accent-hover: #ccff8e;
+  --accent-shadow: rgba(182, 243, 106, 0.4);
+  --lime: #b6f36a;
+  --text-main: #edf0e8;
+  --text-dim: #a6afa5;
+  --text-dark: #142012;
+  --display-orbit: rgba(147, 184, 124, 0.1);
+  --battery-glow: #efffe5;
+}
+
+.theme-neon-green .live-dot,
+.theme-neon-green .camera-indicator.active,
+.theme-neon-green .preview-live i {
+  background: var(--lime);
+  box-shadow: 0 0 10px #9cdb52;
+}

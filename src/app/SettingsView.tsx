@@ -1,12 +1,21 @@
 ﻿import type { RefObject } from 'react'
-import { Camera, CameraOff, Hand, Monitor, ShieldCheck, Smartphone } from 'lucide-react'
+import { Camera, CameraOff, Hand, Monitor, Palette, ShieldCheck, Smartphone, Volume2, VolumeX } from 'lucide-react'
 import { SkeletonPreview } from './SkeletonPreview'
 import type { CameraStatus, KinectSkeletonFrame } from '../types/game'
 import type { KinectConnectionState } from '../sensors/kinect/KinectSensor'
 
 export type DisplayOrientation = 'landscape' | 'portrait'
+export type GameTheme = 'neon-green' | 'juicy'
 
 export interface SettingsViewProps {
+  // Theme
+  theme: GameTheme
+  onSelectTheme: (theme: GameTheme) => void
+
+  // Sound
+  soundEnabled: boolean
+  onToggleSound: () => void
+
   // Orientation mode
   orientation: DisplayOrientation
   onSelectOrientation: (orientation: DisplayOrientation) => void
@@ -45,6 +54,10 @@ export interface SettingsViewProps {
 }
 
 export function SettingsView({
+  theme,
+  onSelectTheme,
+  soundEnabled,
+  onToggleSound,
   orientation,
   onSelectOrientation,
   sensorMode,
@@ -77,6 +90,45 @@ export function SettingsView({
       <div className="setting-panel-head">
         <span className="panel-label">KIOSK CONFIGURATION</span>
         <div className="setting-controls-top">
+          {/* Theme switch */}
+          <span className="theme-switch">
+            <span className="panel-label"><Palette size={11} style={{ display: 'inline', marginRight: 4 }} />THEME</span>
+            <button
+              className="camera-toggle"
+              onClick={() => onSelectTheme('neon-green')}
+              aria-pressed={theme === 'neon-green'}
+              type="button"
+            >
+              NEON GREEN
+            </button>
+            <button
+              className="camera-toggle"
+              onClick={() => onSelectTheme('juicy')}
+              aria-pressed={theme === 'juicy'}
+              type="button"
+              title="Juicy theme (Placeholder)"
+            >
+              JUICY
+            </button>
+          </span>
+
+          {/* Sound toggle */}
+          <span className="sound-switch">
+            <span className="panel-label">SOUND</span>
+            <button
+              className="camera-toggle"
+              onClick={onToggleSound}
+              aria-pressed={soundEnabled}
+              type="button"
+            >
+              {soundEnabled ? (
+                <><Volume2 size={12} /> ON</>
+              ) : (
+                <><VolumeX size={12} /> OFF</>
+              )}
+            </button>
+          </span>
+
           {/* Orientation switch */}
           <span className="orientation-switch">
             <span className="panel-label">ORIENTATION</span>

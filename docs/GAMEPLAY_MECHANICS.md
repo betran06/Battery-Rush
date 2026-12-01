@@ -289,3 +289,14 @@ Jika salah satu hal berikut berubah, **perbarui dokumen ini sekaligus**:
 | Perubahan logika state machine | Bagian 6, 10 |
 | Perubahan kondisi charge / syarat | Bagian 3, 10 |
 | Perubahan kondisi game selesai | Bagian 8, 10 |
+
+## 12. Respons Visual Tema Juicy
+
+Tema Juicy mengikuti state game React yang sama: pelari dan treadmill bergerak selama fase `playing`, sedangkan setiap `run-cycle` valid memicu satu kilatan singkat pada baterai dan arena sekaligus menambah charge sesuai konfigurasi mode sensor. Gelombang permukaan cairan dianimasikan pada canvas dan menyesuaikan ukuran tampilan; preferensi `prefers-reduced-motion` menonaktifkan gerakan gelombang berulang.
+
+Saat charge mencapai 100%, fase game berubah menjadi `won`, animasi lari aktif berhenti, baterai tetap menampilkan penuh, dan modal kemenangan menampilkan hasil/waktu serta tombol **MAIN LAGI!**. Memulai ulang mengatur charge dan efek pulse kembali ke kondisi awal. Animasi ini merupakan presentasi saja dan tidak mengubah deteksi Kinect/Webcam atau nilai charge. Integrasi visual belum diverifikasi pada perangkat kiosk/Kinect: **NOT HARDWARE VERIFIED**.
+
+
+## 13. Tombol Stop Tema Juicy
+
+Tombol **Stop** hanya tersedia pada tema Juicy dan aktif selama countdown atau permainan. Menekannya membatalkan countdown/permainan dan menghentikan timer serta animasi lari dengan mengembalikan fase ke `welcome`; nilai charge, waktu, dan siklus tetap ditampilkan. Koneksi sensor tidak diputus. Memulai sesi baru akan mengatur progres sesi sebelumnya ke nilai awal. Tombol **Kuras & Ulang** tetap memulai sesi baru seperti sebelumnya.

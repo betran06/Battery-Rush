@@ -60,3 +60,50 @@
   4. Menambahkan tampilan **WAKTU TEMPUH** dan **REKOR TERBAIK** (Best Record) di tampilan awal (game stats bar) dengan penyimpanan otomatis ke localStorage saat pemain mencetak rekor waktu tercepat.
 - Reason: Permintaan pengguna untuk memperkaya informasi permainan di layar utama, menyediakan modul suara yang dapat dinyalakan/dimatikan, serta modularisasi CSS tema.
 - Verification: TypeScript typecheck passed (	sc -p tsconfig.app.json --noEmit 0 errors, 	sc -p tsconfig.node.json --noEmit 0 errors).
+## 2026-11-30 (2)
+- Files: src/styles/theme-juicy.css, src/app/App.tsx, src/styles.css, docs/CHANGELOG.md.
+- Summary: Mengimplementasikan tema **Juicy (Ceria & Cerah Neo-Brutalism)** secara presisi mengacu pada prototipe ui-cerah/ tanpa mengubah atau merusak sistem game, sensor Kinect/Webcam, maupun Phaser engine:
+  1. **Visual Atmosphere & Background:** Menambahkan background gradasi pastel cerah (linear-gradient(135deg, #FFF9C4 0%, #E0F7FA 50%, #FCE4EC 100%)) dan elemen 4 bola cahaya mengambang dinamis (.bg-decor .bg-bubble).
+  2. **Top Bar Neo-Brutalism:** Header putih bersih dengan border tebal 3.5px, shadow 0 8px 0, logo Volt ⚡ bouncy, judul dengan teks gradasi BATTERY RUSH!, badge tagline 🏃 Gerak Ceria • Isi Energi, badge mode ⏱️ Time Attack, dan tombol pengaturan ceria.
+  3. **Showcase Baterai Ceria (Volt-kun):** Kapsul kaca baterai dengan efek refleksi kilau (.glass-gloss), terminal cap dengan petir melompat ⚡, cairan fluida dengan gelombang ombak kanvas dinamis & gelembung naik, serta wajah maskot Volt-kun yang bereaksi terhadap level baterai (Drowsy + tetesan keringat 💧 saat <30%, Senyum ceria saat 30-69%, Hyped saat 70-94%, dan Super Kacamata Hitam 🕶️ saat 95-100%). Menampilkan angka persentase besar dan pill voltase & mAh (3.20V - 4.20V • 0 / 2400 mAh).
+  4. **Action Arena & Maskot Volt Runner:** HUD ribbon (Waktu Pengisian, Rekor Terbaik, Siklus Gerak), lintasan lari dengan conveyor belt treadmill bergerak, garis angin kecepatan (.speed-lines), dan maskot pelari vektor SVG animasi lengkap (baju bernomor 100, headband zap, sneakers) yang aktif berlari saat status game playing.
+  5. **Tombol Mulai & Kontrol:** Tombol Neo-Brutalist oranye tebal (⚡ MULAI ⚡ / ⚡ MAIN LAGI! ⚡) dengan hint interaktif dan tombol sekunder 🔄 Kuras & Ulang.
+  6. **Modal Kemenangan 100%:** Dialog perayaan kemenangan dengan mahkota emas 👑, bintang rating 3x ⭐⭐⭐, statistik waktu & status energi 100% FULL, dan tombol ⚡ MAIN LAGI! ⚡.
+  7. **Preservasi Engine & Tema Neon Green:** Kontainer Phaser baterai tetap terpasang di memori sehingga pergantian tema dan setting tidak menyebabkan re-mount Phaser. Tema Neon Green tetap 100% mempertahankan tampilan scifi dark arcade aslinya.
+- Reason: Permintaan pengguna untuk menerapkan konsep tampilan, tombol, teks, dan animasi dari prototipe ui-cerah pada tema Juicy.
+- Verification: TypeScript typecheck 
+px tsc -p tsconfig.app.json --noEmit lolos 0 errors, build production 
+px vite build sukses 0 errors.
+
+## 2026-12-01
+- Files: `src/app/App.tsx`, `src/styles/theme-juicy.css`, `docs/GAMEPLAY_MECHANICS.md`, `docs/CHANGELOG.md`.
+- Summary: Menghubungkan animasi tema Juicy ke state game yang ada: canvas gelombang cairan responsif, pulse visual per siklus lari Kinect valid, serta reset pulse saat sesi baru. Animasi tetap berada di bawah `.theme-juicy`; alur kemenangan 100% yang sudah ada tetap digunakan.
+- Reason: Membuat visual Juicy terasa merespons pengisian sensor tanpa mengubah layout, nilai charge, detektor, atau tema Neon Green.
+- Verification: `tsc -p tsconfig.app.json --noEmit` dan `vite build` berhasil. `npm run build` terhenti pada prebuild saat menyalin aset MediaPipe (`EIO: Access is denied`); build Vite dijalankan terpisah. Belum diuji langsung pada hardware Kinect.
+
+## 2026-12-01 (2)
+- Files: `src/app/App.tsx`, `src/styles/theme-juicy.css`, `docs/GAMEPLAY_MECHANICS.md`, `docs/CHANGELOG.md`.
+- Summary: Menambahkan tombol Stop pada kontrol tema Juicy. Stop mengakhiri countdown/permainan, mempertahankan progres saat ini, menghentikan timer dan animasi, serta membiarkan koneksi sensor tetap aktif.
+- Reason: Memberi pemain kendali untuk mengakhiri sesi tanpa kehilangan progres yang terlihat.
+- Verification: `tsc -p tsconfig.app.json --noEmit` dan `vite build` berhasil; tidak diuji pada hardware Kinect.
+
+## 2026-12-01 (3)
+- Files: `src/styles.css`, `docs/CHANGELOG.md`.
+- Summary: Menghapus tinggi tetap panel stats Neon Green landscape agar tiga baris statistik muat; divider horizontal kini selebar panel sehingga tidak meluber ke area launch-row.
+- Reason: Mencegah stats divider tertimpa atau bertumpuk dengan kontrol game.
+- Verification: TypeScript typecheck dan build Vite dijalankan setelah perubahan.
+## 2026-12-01 (4)
+- Files: `src/styles.css`, `docs/CHANGELOG.md`.
+- Summary: Merapikan kontrol Reset dan Stop pada kartu Neon Green landscape menjadi dua tombol sejajar dengan ukuran dan alignment konsisten.
+- Reason: Memastikan ikon dan label tidak terpotong serta kelompok kontrol lebih seimbang.
+- Verification: TypeScript typecheck dan build Vite dijalankan setelah perubahan.
+## 2026-12-01 (5)
+- Files: `src/styles/theme-juicy.css`, `docs/CHANGELOG.md`.
+- Summary: Membuat panel pengaturan tema Juicy pada mode portrait mengisi lebar konten shell, sejajar dengan header.
+- Reason: Menghilangkan batas lebar 540px yang membuat panel tampak lebih sempit pada layar portrait lebar.
+- Verification: TypeScript typecheck dan build Vite dijalankan setelah perubahan.
+## 2026-12-01 (6)
+- Files: `src/app/App.tsx`, `docs/CHANGELOG.md`.
+- Summary: Menghapus teks persentase dari render Phaser; angka React menjadi satu-satunya readout Neon Green, sementara Phaser tetap merender dan memperbarui isi baterai.
+- Reason: Mencegah angka persentase ganda yang saling bertumpuk.
+- Verification: TypeScript typecheck dan build Vite dijalankan setelah perubahan.
